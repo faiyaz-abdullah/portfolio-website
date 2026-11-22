@@ -10,6 +10,7 @@
  *   6. Blog: math rendering (pages that load KaTeX)
  *   7. Home: collaborators strip (drift, pause/play, previous/next)
  *   8. Home: news feed auto-scroll (hover to stop and scroll by hand)
+ *   9. Publications: sort by year (default) or by type
  */
 (function () {
     'use strict';
@@ -57,8 +58,6 @@
         if (!scope) { return; }
 
         var items = [].slice.call(scope.querySelectorAll('.pub-item'));
-        var groups = [].slice.call(scope.querySelectorAll('.pub-group'));
-
         items.forEach(function (item) {
             item.setAttribute('data-haystack', item.textContent.toLowerCase().replace(/\s+/g, ' '));
         });
@@ -73,8 +72,9 @@
                 if (hit) { total++; }
             });
 
-            // hide a whole group (e.g. "Workshop Papers") when none of its items match
-            groups.forEach(function (group) {
+            // hide a whole group (e.g. "Workshop Papers") when none of its items match;
+            // looked up each time because the publications page can rebuild its groups
+            [].forEach.call(scope.querySelectorAll('.pub-group'), function (group) {
                 var visible = [].some.call(group.querySelectorAll('.pub-item'), function (item) {
                     return item.style.display !== 'none';
                 });
@@ -308,6 +308,100 @@
             }).observe(feed);
         } else {
             feedStart();
+        }
+    }
+
+    // 9. Publications: a Year / Type switch. The HTML lists the papers by type (journal,
+    //    conference, ...). The script adds a second view grouped by data-year, newest first,
+    //    and moves the same items between the two views (never copies them, so links such
+    //    as publications.html#pub-c1 keep working). Papers without a year (under review,
+    //    in preparation) keep their own groups at the end. The year view is the default.
+    var viewSwitch = document.querySelector('.view-switch[data-view-for]');
+    var pubList = viewSwitch && document.querySelector(viewSwitch.getAttribute('data-view-for'));
+
+    if (viewSwitch && pubList) {
+        var switchTrack = viewSwitch.querySelector('.view-switch-track');
+        var switchButtons = [].slice.call(viewSwitch.querySelectorAll('.view-switch-btn'));
+        var pubItems = [].slice.call(pubList.querySelectorAll('.pub-item'));
+        var typeView = document.createElement('div');
+        var yearView = document.createElement('div');
+        typeView.className = 'pub-view';
+        yearView.className = 'pub-view';
+
+        // the existing type groups become the type view
+        [].slice.call(pubList.children).forEach(function (child) {
+            if (child.classList.contains('pub-group')) { typeView.appendChild(child); }
+        });
+        pubList.appendChild(typeView);
+        pubList.appendChild(yearView);
+
+        var typeHome = pubItems.map(function (item) { return item.parentNode; });
+        var yearHome = [];
+        var makeGroup = function (title, count) {
+            var group = document.createElement('div');
+            var heading = document.createElement('h3');
+            var countEl = document.createElement('span');
+            var list = document.createElement('ul');
+            group.className = 'pub-group';
+            heading.className = 'pub-group-title';
+            countEl.className = 'count';
+            list.className = 'pub-list';
+            heading.textContent = title + ' ';
+            countEl.textContent = '(' + count + ')';
+            heading.appendChild(countEl);
+            group.appendChild(heading);
+            group.appendChild(list);
+            yearView.appendChild(group);
+            return list;
+        };
+
+        // one group per year, newest first (inside a year: journals, conferences, workshops)
+        var byYear = {};
+        pubItems.forEach(function (item, i) {
+            var year = item.getAttribute('data-year');
+            if (year) { (byYear[year] = byYear[year] || []).push(i); }
+        });
+        Object.keys(byYear).sort(function (a, b) { return b - a; }).forEach(function (year) {
+            var list = makeGroup(year, byYear[year].length);
+            byYear[year].forEach(function (i) { yearHome[i] = list; });
+        });
+
+        // papers with no year stay in their type groups ("Under Review", ...) after the years
+        [].forEach.call(typeView.querySelectorAll('.pub-group'), function (group) {
+            var undated = pubItems.filter(function (item) {
+                return item.parentNode.parentNode === group && !item.getAttribute('data-year');
+            });
+            if (!undated.length) { return; }
+            var title = group.querySelector('.pub-group-title').firstChild.textContent.trim();
+            var list = makeGroup(title, undated.length);
+            undated.forEach(function (item) { yearHome[pubItems.indexOf(item)] = list; });
+        });
+
+        var search = document.querySelector('[data-filter="' + viewSwitch.getAttribute('data-view-for') + '"]');
+        var showView = function (view) {
+            var homes = view === 'year' ? yearHome : typeHome;
+            pubItems.forEach(function (item, i) { homes[i].appendChild(item); });   // keeps the page order
+            yearView.hidden = view !== 'year';
+            typeView.hidden = view === 'year';
+            switchTrack.setAttribute('data-active', view);
+            switchButtons.forEach(function (button) {
+                button.setAttribute('aria-pressed', button.getAttribute('data-view') === view ? 'true' : 'false');
+            });
+            // let the search re-check which groups have matches in this view
+            if (search) { search.dispatchEvent(new Event('input')); }
+        };
+
+        switchButtons.forEach(function (button) {
+            button.addEventListener('click', function () { showView(button.getAttribute('data-view')); });
+        });
+
+        viewSwitch.hidden = false;
+        showView('year');
+
+        // a link to one paper (e.g. #pub-c5) should land on it in the year view too
+        var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+        if (target && pubList.contains(target)) {
+            window.addEventListener('load', function () { target.scrollIntoView(); });
         }
     }
 })();
