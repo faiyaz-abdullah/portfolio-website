@@ -198,7 +198,6 @@ p {
 .profile-links a,
 .pub-links a,
 .pub-toggle,
-.phd-actions a,
 .callout-actions a,
 .venue {
 	display: inline-block;
@@ -221,8 +220,6 @@ p {
 .pub-toggle:hover,
 .pub-toggle:focus,
 .pub-toggle[aria-expanded="true"],
-.phd-actions a:hover,
-.phd-actions a:focus,
 .callout-actions a:hover,
 .callout-actions a:focus,
 .venue:hover {
@@ -235,7 +232,6 @@ p {
 	cursor: pointer;
 }
 
-.phd-actions a,
 .callout-actions a {
 	padding: 6px 14px;
 	font-size: var(--fs-sm);
@@ -756,8 +752,7 @@ a.section-more:focus {
 	list-style: none;
 }
 
-/* PhD callout and blog callouts share one look */
-.phd-callout,
+/* blog callouts */
 .callout {
 	display: flex;
 	align-items: flex-start;
@@ -769,7 +764,6 @@ a.section-more:focus {
 	border-radius: var(--radius);
 }
 
-.phd-icon,
 .callout-icon {
 	flex: 0 0 auto;
 	width: 36px;
@@ -783,55 +777,63 @@ a.section-more:focus {
 	transition: background-color var(--ease), color var(--ease);
 }
 
-.phd-callout:hover .phd-icon {
-	color: #fff;
-	background: var(--accent);
-}
-
-.phd-body,
 .callout-body {
 	flex: 1 1 auto;
 	min-width: 0;
 }
 
-.phd-label {
-	display: inline-block;
-	margin-bottom: 6px;
-	font-family: var(--font-sans);
-	font-size: var(--fs-2xs);
-	font-weight: 600;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--accent);
-}
-
-.phd-title {
-	margin: 0 0 6px;
-	font-family: var(--font-serif);
-	font-size: 21px;
-	font-weight: 500;
-	line-height: 1.3;
-	color: var(--ink);
-}
-
-.phd-text {
-	margin: 0;
-	font-size: 14px;
-	line-height: 1.7;
-	color: var(--text);
-}
-
-.phd-text strong {
-	font-weight: 600;
-	color: var(--ink);
-}
-
-.phd-actions,
 .callout-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 	margin-top: 14px;
+}
+
+/* home: one-line "seeking MS/PhD" banner. Green = active: a pulsing dot (same green and
+   pulse as the timeline's current role), an "Actively looking" label, then the sentence */
+.phd-callout {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 16px;
+	background: #eef7f0;
+	border: 1px solid rgba(34, 197, 94, 0.3);
+	border-left: 3px solid #16a34a;
+	border-radius: var(--radius-sm);
+}
+
+.phd-dot {
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	background: #22c55e;
+	border-radius: 50%;
+	box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16), 0 0 9px 1px rgba(34, 197, 94, 0.6);
+	animation: tl-pulse 2.4s ease-in-out infinite;
+}
+
+.phd-status {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 2px 8px;
+	font-size: var(--fs-2xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	line-height: 1.5;
+	text-transform: uppercase;
+	vertical-align: 1px;
+	color: #15803d;
+	background: rgba(34, 197, 94, 0.14);
+	border-radius: var(--pill);
+}
+
+.phd-text {
+	margin: 0;
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--ink);
 }
 
 /* tablet: one identity row (photo | links), then the bio at full width */
@@ -882,9 +884,6 @@ a.section-more:focus {
 		grid-template-columns: 1fr 1fr;
 	}
 
-	.phd-callout {
-		padding: 16px;
-	}
 }
 
 /**
