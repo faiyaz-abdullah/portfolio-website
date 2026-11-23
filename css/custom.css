@@ -22,7 +22,7 @@ Text Domain: blackandwhite
  * 5.0  - Mobile menu
  * 6.0  - Page layout & section headings
  * 7.0  - Home: profile & PhD callout
- * 8.0  - Home: bio, facts & metrics
+ * 8.0  - Home: bio & facts
  * 9.0  - Home: news, interests & timeline
  * 10.0 - Item lists (publications, datasets, projects)
  * 11.0 - Curriculum vitae
@@ -278,7 +278,6 @@ p {
 /* white rounded cards on the off-white page */
 .interest-grid li,
 .award-grid li,
-.metrics li,
 .duo > li,
 .fact {
 	background: var(--surface);
@@ -289,7 +288,6 @@ p {
 
 .interest-grid li:hover,
 .award-grid li:hover,
-.metrics li:hover,
 .duo > li:hover,
 .fact:hover {
 	border-color: var(--line-strong);
@@ -299,7 +297,6 @@ p {
 /* small cards also lift a little */
 .interest-grid li:hover,
 .award-grid li:hover,
-.metrics li:hover,
 .duo > li:hover {
 	transform: translateY(-2px);
 }
@@ -887,7 +884,7 @@ a.section-more:focus {
 }
 
 /**
- * 8.0 - Home: bio, facts & metrics
+ * 8.0 - Home: bio & facts
  */
 
 .bio p {
@@ -1105,45 +1102,6 @@ a.cite:focus,
 	cursor: default;
 }
 
-.metrics {
-	display: grid;
-	grid-template-columns: repeat(4, 1fr);
-	gap: 12px;
-	margin: 12px 0 0;
-	padding: 0;
-	list-style: none;
-}
-
-.metrics li {
-	padding: 18px 12px 16px;
-	text-align: center;
-}
-
-.metrics .num {
-	display: block;
-	font-family: var(--font-serif);
-	font-size: 32px;
-	font-weight: 500;
-	line-height: 1.1;
-	color: var(--ink);
-}
-
-/* overrides Bootstrap's .label badge */
-.metrics .label {
-	display: block;
-	margin-top: 6px;
-	padding: 0;
-	font-family: var(--font-sans);
-	font-size: var(--fs-2xs);
-	font-weight: 600;
-	line-height: 1.4;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	white-space: normal;
-	color: var(--subtle);
-	border-radius: 0;
-}
-
 @media (min-width: 768px) {
 	.fact-grid {
 		grid-template-columns: 1fr 1fr;
@@ -1158,10 +1116,6 @@ a.cite:focus,
 	.fact {
 		flex-direction: column;
 		gap: 10px;
-	}
-
-	.metrics {
-		grid-template-columns: repeat(2, 1fr);
 	}
 }
 
