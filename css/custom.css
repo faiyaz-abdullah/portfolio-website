@@ -1232,6 +1232,38 @@ a.cite:focus,
 	color: var(--subtle);
 }
 
+/* a red "New" badge at the start of the latest news item, with a soft blinking glow */
+.news-new {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 1px 8px;
+	font-family: var(--font-sans);
+	font-size: var(--fs-2xs);
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	line-height: 1.6;
+	text-transform: uppercase;
+	vertical-align: 1px;
+	color: #fff;
+	background: #dc2626;
+	border-radius: var(--pill);
+	box-shadow: 0 0 4px 1px rgba(220, 38, 38, 0.5);
+	animation: news-new-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes news-new-blink {
+	0%,
+	100% {
+		opacity: 1;
+		box-shadow: 0 0 4px 1px rgba(220, 38, 38, 0.5);
+	}
+
+	50% {
+		opacity: 0.6;
+		box-shadow: 0 0 12px 3px rgba(220, 38, 38, 0.85);
+	}
+}
+
 .interest-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
