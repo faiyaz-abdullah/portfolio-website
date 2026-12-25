@@ -10,6 +10,7 @@
  *   6. Blog: math rendering (pages that load KaTeX)
  *   7. Home: collaborators strip (drift, pause/play, previous/next)
  *   8. Publications: sort by year (default) or by type
+ *   9. Talks: photo viewer
  */
 (function () {
     'use strict';
@@ -328,5 +329,70 @@
         if (target && pubList.contains(target)) {
             window.addEventListener('load', function () { target.scrollIntoView(); });
         }
+    }
+
+    // 9. Talks: photo viewer. A click on a gallery photo opens it large in a dialog, with
+    //    previous / next buttons and the arrow keys; Escape, the close button or a click
+    //    on the dark background closes it. Without the script each photo link simply
+    //    opens the full-size image.
+    var gallery = document.querySelector('.talk-gallery');
+
+    if (gallery && window.HTMLDialogElement) {
+        var shots = [].slice.call(gallery.querySelectorAll('a'));
+        var viewer = document.createElement('dialog');
+        var viewerImg = document.createElement('img');
+        var viewerCaption = document.createElement('p');
+        var shotIndex = 0;
+
+        viewer.className = 'lightbox';
+        viewer.setAttribute('aria-label', 'Photo viewer');
+        viewerCaption.className = 'lightbox-caption';
+        viewer.appendChild(viewerImg);
+        viewer.appendChild(viewerCaption);
+
+        var viewerButton = function (cls, label, icon) {
+            var button = document.createElement('button');
+            var glyph = document.createElement('span');
+            button.type = 'button';
+            button.className = 'lightbox-btn ' + cls;
+            button.setAttribute('aria-label', label);
+            glyph.className = icon;
+            glyph.setAttribute('aria-hidden', 'true');
+            button.appendChild(glyph);
+            viewer.appendChild(button);
+            return button;
+        };
+        var viewerClose = viewerButton('lightbox-close', 'Close', 'ion-ios-close-empty');
+        var viewerPrev = viewerButton('lightbox-prev', 'Previous photo', 'ion-ios-arrow-back');
+        var viewerNext = viewerButton('lightbox-next', 'Next photo', 'ion-ios-arrow-forward');
+        document.body.appendChild(viewer);
+
+        var showShot = function (i) {
+            shotIndex = (i + shots.length) % shots.length;
+            var link = shots[shotIndex];
+            var thumb = link.querySelector('img');
+            var caption = link.parentNode.querySelector('figcaption');
+            viewerImg.src = link.getAttribute('href');
+            viewerImg.alt = thumb ? thumb.alt : '';
+            viewerCaption.textContent = (caption ? caption.textContent + ' · ' : '') + (shotIndex + 1) + ' / ' + shots.length;
+        };
+
+        shots.forEach(function (link, i) {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                showShot(i);
+                viewer.showModal();
+            });
+        });
+        viewerPrev.addEventListener('click', function () { showShot(shotIndex - 1); });
+        viewerNext.addEventListener('click', function () { showShot(shotIndex + 1); });
+        viewerClose.addEventListener('click', function () { viewer.close(); });
+        viewer.addEventListener('click', function (e) {
+            if (e.target === viewer) { viewer.close(); }   // a click on the dark background
+        });
+        viewer.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') { showShot(shotIndex - 1); }
+            if (e.key === 'ArrowRight') { showShot(shotIndex + 1); }
+        });
     }
 })();
