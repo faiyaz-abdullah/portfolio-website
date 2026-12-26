@@ -673,6 +673,9 @@ a.section-more:focus {
 
 /* the role line, set as a small accent kicker above the bio */
 .profile-affiliation {
+	display: flex;
+	align-items: center;
+	gap: 14px;
 	margin: 0 0 16px;
 	font-family: var(--font-sans);
 	font-size: 12px;
@@ -681,6 +684,34 @@ a.section-more:focus {
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	color: var(--accent);
+}
+
+/* the current affiliation's logo, in a small tile like the collaborator logos */
+.affil-logo {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	padding: 6px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	transition: border-color var(--ease), transform var(--ease);
+}
+
+.affil-logo:hover,
+.affil-logo:focus-visible {
+	border-color: var(--accent-line);
+	transform: translateY(-1px);
+}
+
+.affil-logo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
 }
 
 .profile-link-groups {
